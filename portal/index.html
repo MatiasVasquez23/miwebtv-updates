@@ -46,6 +46,13 @@ dialog::backdrop{background:#000a}
 dialog h2{margin:0 0 6px;font-size:18px}dialog p{margin:0 0 14px;color:var(--muted);font-size:14px}
 input{width:100%;font:inherit;color:var(--text);background:#0003;border:1px solid var(--line);border-radius:12px;padding:12px;margin:0 0 14px}
 .btns{display:flex;gap:10px;justify-content:flex-end}
+.adb{display:none;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin:0 0 18px}
+.adb.on{display:block}
+.adb summary{font-weight:600;cursor:pointer}
+.adb ol{margin:12px 0 12px 20px;padding:0;color:var(--muted);font-size:14px}.adb li{margin:0 0 8px}
+.adb li b{color:var(--text)}
+.adb a.btn{display:block;text-align:center;text-decoration:none;color:var(--text);background:var(--accent);border-radius:14px;padding:12px;font-weight:600;margin:12px 0 4px}
+.adb small{display:block;color:var(--muted);font-size:12px;margin-top:8px}
 .toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 24px);transform:translateX(-50%);background:#000d;border:1px solid var(--line);padding:10px 16px;border-radius:14px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s}
 .toast.on{opacity:1}
 </style>
@@ -53,6 +60,16 @@ input{width:100%;font:inherit;color:var(--text);background:#0003;border:1px soli
 <body>
 <header><img src="apple-touch-icon.png" alt=""><h1>Portal</h1></header>
 <div class="hint" id="hint">Para tenerla como app: toca <b>Compartir</b> y luego <b>Añadir a pantalla de inicio</b>.</div>
+<details class="adb" id="adb"><summary>Bloquear anuncios y pop-ups en este iPhone</summary>
+<a class="btn" id="prof" href="#">1. Descargar el perfil de bloqueo</a>
+<ol>
+<li>Al tocar el botón, Safari pregunta si permites la descarga: <b>Permitir</b>.</li>
+<li>Abre <b>Ajustes</b>: arriba aparece <b>Perfil descargado</b>. Tócalo e <b>Instala</b>.</li>
+<li>Ve a <b>Ajustes → General → VPN, DNS y gestión de dispositivos → DNS</b> y elige <b>Portal - DNS sin anuncios</b>.</li>
+<li>Pop-ups: <b>Ajustes → Apps → Safari</b> (en iOS 17 o anterior, <b>Ajustes → Safari</b>) y activa <b>Bloquear ventanas emergentes</b>.</li>
+</ol>
+<small>Esto bloquea los dominios de anuncios y rastreadores de todo el iPhone, sin instalar ninguna app. No quita los anuncios que vienen dentro de la misma página del sitio, como sí lo hace la app de Android. Para quitarlo: Ajustes → General → VPN, DNS y gestión de dispositivos → DNS → Ninguno.</small>
+</details>
 <nav id="tabs"><button id="tApps" class="on">Apps</button><button id="tDev">Aparatos</button></nav>
 <main id="apps" class="grid"></main>
 <main id="devs" hidden></main>
@@ -127,6 +144,7 @@ async function devices(){
 
 const ios=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
 if(ios&&!navigator.standalone)$("hint").classList.add("on");
+if(ios){$("adb").classList.add("on");$("prof").href=API+"?profile=1"}
 if("serviceWorker"in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
 load();
 </script>
