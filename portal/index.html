@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Portal</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Portal">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#0b0b1e">
+<style>
+:root{--bg:#0b0b1e;--card:rgba(255,255,255,.07);--line:rgba(255,255,255,.12);--text:#f4f4fb;--muted:#9a9bb8;--accent:#8478ff;--cyan:#50cdf0;--danger:#ff7a6b}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--text);font:16px/1.4 -apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",sans-serif}
+body{min-height:100vh;min-height:100dvh;padding:calc(env(safe-area-inset-top) + 18px) 18px calc(env(safe-area-inset-bottom) + 28px);background:radial-gradient(120% 60% at 80% -10%,#2a1f6b 0%,transparent 60%),var(--bg)}
+header{display:flex;align-items:center;gap:12px;margin:6px 2px 18px}
+header img{width:40px;height:40px;border-radius:10px}
+h1{font-size:26px;margin:0;letter-spacing:-.02em}
+nav{display:none;gap:8px;margin:0 0 16px}
+nav.on{display:flex}
+nav button{flex:1}
+button{font:inherit;color:var(--text);background:var(--card);border:1px solid var(--line);border-radius:14px;padding:11px 14px}
+button:active{transform:scale(.97)}
+button.on,button.primary{background:var(--accent);border-color:transparent;font-weight:600}
+button.danger{color:var(--danger)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:18px 12px}
+.tile{display:flex;flex-direction:column;align-items:center;gap:8px;text-decoration:none;color:var(--text);position:relative;border:0;background:none;padding:0}
+.tile .ic{width:72px;height:72px;border-radius:18px;display:grid;place-items:center;font-size:30px;font-weight:700;box-shadow:0 6px 18px rgba(0,0,0,.35)}
+.tile .nm{font-size:13px;text-align:center;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tile .x{position:absolute;top:-6px;right:calc(50% - 44px);width:26px;height:26px;border-radius:50%;background:#000c;border:1px solid var(--line);color:var(--danger);display:none;place-items:center;font-size:15px;padding:0}
+.owner .tile .x{display:grid}
+.add .ic{background:var(--card);border:1.5px dashed var(--line);box-shadow:none;color:var(--muted)}
+.note{color:var(--muted);font-size:13px;margin:26px 2px 0}
+.hint{display:none;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:0 0 18px;font-size:14px;color:var(--muted)}
+.hint.on{display:block}
+.row{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 14px;margin:0 0 10px;display:flex;gap:12px;align-items:center}
+.row .t{flex:1;min-width:0}.row .t b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.row .t span{color:var(--muted);font-size:13px}
+.empty{color:var(--muted);text-align:center;padding:40px 0}
+footer{margin-top:30px;display:flex;gap:10px;justify-content:center}
+footer button{font-size:13px;color:var(--muted);background:none}
+dialog{background:#15153a;color:var(--text);border:1px solid var(--line);border-radius:20px;padding:20px;width:min(92vw,360px)}
+dialog::backdrop{background:#000a}
+dialog h2{margin:0 0 6px;font-size:18px}dialog p{margin:0 0 14px;color:var(--muted);font-size:14px}
+input{width:100%;font:inherit;color:var(--text);background:#0003;border:1px solid var(--line);border-radius:12px;padding:12px;margin:0 0 14px}
+.btns{display:flex;gap:10px;justify-content:flex-end}
+.toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 24px);transform:translateX(-50%);background:#000d;border:1px solid var(--line);padding:10px 16px;border-radius:14px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s}
+.toast.on{opacity:1}
+</style>
+</head>
+<body>
+<header><img src="apple-touch-icon.png" alt=""><h1>Portal</h1></header>
+<div class="hint" id="hint">Para tenerla como app: toca <b>Compartir</b> y luego <b>Añadir a pantalla de inicio</b>.</div>
+<nav id="tabs"><button id="tApps" class="on">Apps</button><button id="tDev">Aparatos</button></nav>
+<main id="apps" class="grid"></main>
+<main id="devs" hidden></main>
+<p class="note" id="note">En el iPhone las páginas se abren en Safari, sin bloqueo de anuncios ni puntero. Para la experiencia completa usa la app de Android.</p>
+<footer><button id="own">Entrar como dueño</button><button id="out" hidden>Salir de dueño</button></footer>
+
+<dialog id="dlg"><form method="dialog"><h2 id="dt"></h2><p id="dp"></p><input id="di" autocomplete="off" autocapitalize="none" spellcheck="false"><div class="btns"><button value="no" id="dn">Cancelar</button><button value="ok" id="dok" class="primary">Aceptar</button></div></form></dialog>
+<div class="toast" id="toast"></div>
+
+<script>
+const API="https://arnkorlffgghzwfqegts.supabase.co/functions/v1/portal";
+const COLORS=["#3552c8","#6c43b0","#1d7a4c","#b43a3a","#b06a17","#aa3a72","#10777d","#4b5566"];
+const $=id=>document.getElementById(id);
+let sites=[],owner=localStorage.getItem("owner")||"";
+
+function toast(t){const e=$("toast");e.textContent=t;e.classList.add("on");clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove("on"),2400)}
+function ask(title,text,{value="",ok="Aceptar",input=true,danger=false}={}){
+  return new Promise(res=>{const d=$("dlg");$("dt").textContent=title;$("dp").textContent=text;const i=$("di");i.hidden=!input;i.value=value;
+    const b=$("dok");b.textContent=ok;b.className=danger?"danger":"primary";
+    d.onclose=()=>res(d.returnValue==="ok"?(input?i.value.trim():true):null);d.showModal();if(input)setTimeout(()=>i.focus(),50)})}
+function norm(u){u=(u||"").trim();if(!u||/\s/.test(u))return null;if(!/^https?:\/\//i.test(u))u="https://"+u;try{const x=new URL(u);return x.hostname.includes(".")?x.href.replace(/\/$/,""):null}catch{return null}}
+function nameOf(u){try{const h=new URL(u).hostname.replace(/^www\./,"").split(".");const n=h.length>1?h[h.length-2]:h[0];return n.charAt(0).toUpperCase()+n.slice(1)}catch{return u}}
+function ago(iso){const m=Math.max(0,(Date.now()-new Date(iso))/60000);if(m<2)return"ahora";if(m<120)return"hace "+Math.round(m)+" min";if(m<2880)return"hace "+Math.round(m/60)+" h";return"hace "+Math.round(m/1440)+" d"}
+
+async function load(){
+  try{const r=await fetch(API+"?t="+Date.now());if(!r.ok)throw 0;const j=await r.json();sites=j.sites||[];localStorage.setItem("sites",JSON.stringify(sites))}
+  catch{try{sites=JSON.parse(localStorage.getItem("sites")||"[]")}catch{sites=[]}}
+  render()}
+function render(){
+  document.body.classList.toggle("owner",!!owner);
+  $("tabs").classList.toggle("on",!!owner);$("own").hidden=!!owner;$("out").hidden=!owner;
+  const g=$("apps");g.innerHTML="";
+  sites.forEach((s,i)=>{const a=document.createElement("a");a.className="tile";a.href=s.url;a.target="_blank";a.rel="noopener";
+    a.innerHTML='<div class="ic"></div><div class="nm"></div><button class="x" type="button" aria-label="Quitar">×</button>';
+    const ic=a.querySelector(".ic");ic.style.background=COLORS[((s.color%8)+8)%8];ic.textContent=(s.name||nameOf(s.url)).charAt(0).toUpperCase();
+    a.querySelector(".nm").textContent=s.name||nameOf(s.url);
+    a.querySelector(".x").onclick=async e=>{e.preventDefault();e.stopPropagation();if(await ask("Quitar "+(s.name||nameOf(s.url)),"Se quitará de todos los aparatos.",{input:false,ok:"Quitar",danger:true})){sites.splice(i,1);save()}};
+    g.appendChild(a)});
+  if(owner){const a=document.createElement("button");a.className="tile add";a.innerHTML='<div class="ic">+</div><div class="nm">Agregar</div>';a.onclick=add;g.appendChild(a)}
+  if(!sites.length&&!owner){g.innerHTML='<div class="empty" style="grid-column:1/-1">Todavía no hay apps en la lista.</div>'}}
+async function save(){
+  try{const r=await fetch(API,{method:"PUT",headers:{"X-Owner-Key":owner,"Content-Type":"application/json"},body:JSON.stringify({version:1,sites})});
+    if(r.status===403){toast("El código ya no es válido");owner="";localStorage.removeItem("owner")}else if(!r.ok)throw 0;else{localStorage.setItem("sites",JSON.stringify(sites));toast("Lista publicada")}}
+  catch{toast("No pude guardar. Revisa tu internet.");load()}
+  render()}
+async function add(){
+  const t=await ask("Agregar app","Escribe la dirección, por ejemplo kick.com",{ok:"Agregar"});if(t===null)return;
+  const u=norm(t);if(!u){toast("Esa dirección no es válida");return}
+  if(sites.some(s=>s.url.toLowerCase()===u.toLowerCase())){toast("Ya está en la lista");return}
+  const n=nameOf(u);let h=0;for(const c of n)h=(h*31+c.charCodeAt(0))|0;
+  sites.push({name:n,url:u,color:Math.abs(h)%8});save()}
+$("own").onclick=async()=>{
+  const c=await ask("Código de dueño","Escribe tu código para agregar y quitar apps.",{ok:"Entrar"});if(!c)return;
+  try{const r=await fetch(API+"?check=1",{headers:{"X-Owner-Key":c.trim().toUpperCase()}});
+    if(r.ok){owner=c.trim().toUpperCase();localStorage.setItem("owner",owner);toast("Listo: eres el dueño");render()}else toast("Ese código no es válido")}
+  catch{toast("No pude revisar el código. Revisa tu internet.")}};
+$("out").onclick=()=>{owner="";localStorage.removeItem("owner");show("apps");render()};
+
+function show(w){const a=w==="apps";$("apps").hidden=!a;$("devs").hidden=a;$("tApps").classList.toggle("on",a);$("tDev").classList.toggle("on",!a);$("note").hidden=!a;if(!a)devices()}
+$("tApps").onclick=()=>show("apps");$("tDev").onclick=()=>show("devs");
+async function devices(){
+  const box=$("devs");box.innerHTML='<div class="empty">Buscando…</div>';
+  try{const r=await fetch(API+"?devices=1",{headers:{"X-Owner-Key":owner}});if(!r.ok)throw 0;const list=(await r.json()).devices||[];
+    box.innerHTML="";if(!list.length)box.innerHTML='<div class="empty">Ningún aparato todavía.</div>';
+    list.forEach(d=>{const el=document.createElement("div");el.className="row";
+      el.innerHTML='<div class="t"><b></b><span></span></div><button class="danger" type="button">Quitar</button>';
+      el.querySelector("b").textContent=(d.name?d.name+" · ":"")+d.model;
+      el.querySelector("span").textContent=(d.kind==="tv"?"Tele":"Celular")+" · "+d.version+" · "+ago(d.last_seen);
+      el.querySelector("button").onclick=async()=>{if(await ask("Quitar aparato",d.model+". Si vuelve a abrir la app, reaparece.",{input:false,ok:"Quitar",danger:true})){await fetch(API+"?device="+encodeURIComponent(d.id),{method:"DELETE",headers:{"X-Owner-Key":owner}});devices()}};
+      box.appendChild(el)})}
+  catch{box.innerHTML='<div class="empty">No pude traer los aparatos.</div>'}}
+
+const ios=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
+if(ios&&!navigator.standalone)$("hint").classList.add("on");
+if("serviceWorker"in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
+load();
+</script>
+</body>
+</html>
