@@ -1,6 +1,7 @@
 <!doctype html>
 <html lang="es">
 <head>
+<script>try{document.documentElement.dataset.theme=localStorage.getItem('portal-theme')||'light'}catch(e){document.documentElement.dataset.theme='light'}</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Portal</title>
@@ -10,29 +11,36 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Portal">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="theme-color" content="#0b0b1e">
+<meta name="theme-color" content="#edf3fc">
 <style>
-:root{--bg:#0b0b1e;--card:rgba(255,255,255,.07);--line:rgba(255,255,255,.12);--text:#f4f4fb;--muted:#9a9bb8;--accent:#8478ff;--cyan:#50cdf0;--danger:#ff7a6b}
+@import url('https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&display=swap');
+:root{--bg:#edf3fc;--card:#fff;--line:#dce6f5;--soft:#e3edfb;--text:#0f1941;--muted:#526586;--accent:#2864e6;--on:#fff;--danger:#d0382a;--shadow:0 6px 22px rgba(40,100,230,.08);color-scheme:light}
+:root[data-theme=dark]{--bg:#0a1024;--card:#131a33;--line:#252d4a;--soft:#1b2342;--text:#f2f5ff;--muted:#93a0c4;--accent:#6c9bff;--on:#0a1024;--danger:#ff7a6b;--shadow:none;color-scheme:dark}
+@media(prefers-color-scheme:dark){:root[data-theme=auto]{--bg:#0a1024;--card:#131a33;--line:#252d4a;--soft:#1b2342;--text:#f2f5ff;--muted:#93a0c4;--accent:#6c9bff;--on:#0a1024;--danger:#ff7a6b;--shadow:none;color-scheme:dark}}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;background:var(--bg);color:var(--text);font:16px/1.4 -apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",sans-serif}
-body{min-height:100vh;min-height:100dvh;padding:calc(env(safe-area-inset-top) + 18px) 18px calc(env(safe-area-inset-bottom) + 28px);background:radial-gradient(120% 60% at 80% -10%,#2a1f6b 0%,transparent 60%),var(--bg)}
+html,body{margin:0;background:var(--bg);color:var(--text);font:16px/1.4 "Instrument Sans",-apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",sans-serif;-webkit-font-smoothing:antialiased}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+body{min-height:100vh;min-height:100dvh;padding:calc(env(safe-area-inset-top) + 18px) 18px calc(env(safe-area-inset-bottom) + 28px);background:var(--bg)}
 header{display:flex;align-items:center;gap:12px;margin:6px 2px 18px}
-header img{width:40px;height:40px;border-radius:10px}
-h1{font-size:26px;margin:0;letter-spacing:-.02em}
+header img{width:40px;height:40px;border-radius:12px}
+h1{font-size:26px;margin:0;letter-spacing:-.035em;font-weight:500}
 nav{display:none;gap:8px;margin:0 0 16px}
 nav.on{display:flex}
 nav button{flex:1}
-button{font:inherit;color:var(--text);background:var(--card);border:1px solid var(--line);border-radius:14px;padding:11px 14px}
+button{font:inherit;font-weight:500;color:var(--text);background:var(--card);border:1px solid var(--line);border-radius:12px;padding:11px 14px;transition:transform .16s cubic-bezier(.23,1,.32,1),background .16s}
 button:active{transform:scale(.97)}
-button.on,button.primary{background:var(--accent);border-color:transparent;font-weight:600}
+button.on,button.primary{background:var(--accent);color:var(--on);border-color:transparent;font-weight:600}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
 button.danger{color:var(--danger)}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:18px 12px}
-.tile{display:flex;flex-direction:column;align-items:center;gap:8px;text-decoration:none;color:var(--text);position:relative;border:0;background:none;padding:0}
-.tile .ic{width:72px;height:72px;border-radius:18px;display:grid;place-items:center;font-size:30px;font-weight:700;box-shadow:0 6px 18px rgba(0,0,0,.35)}
-.tile .nm{font-size:13px;text-align:center;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.tile .x{position:absolute;top:-6px;right:calc(50% - 44px);width:26px;height:26px;border-radius:50%;background:#000c;border:1px solid var(--line);color:var(--danger);display:none;place-items:center;font-size:15px;padding:0}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.tile{display:flex;flex-direction:column;align-items:flex-start;gap:10px;text-decoration:none;color:var(--text);position:relative;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;box-shadow:var(--shadow);animation:rise .32s cubic-bezier(.2,.8,.2,1) both;transition:transform .16s cubic-bezier(.23,1,.32,1),border-color .16s}
+.tile:active{transform:scale(.97)}
+.tile .ic{width:42px;height:42px;border-radius:13px;display:grid;place-items:center;font-size:19px;font-weight:600;color:#fff}
+.tile .nm{font-size:15px;font-weight:600;letter-spacing:-.01em;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-top:6px}
+.tile .x{position:absolute;top:10px;right:10px;width:28px;height:28px;border-radius:50%;background:var(--soft);border:1px solid var(--line);color:var(--danger);display:none;place-items:center;font-size:15px;padding:0}
 .owner .tile .x{display:grid}
-.add .ic{background:var(--card);border:1.5px dashed var(--line);box-shadow:none;color:var(--muted)}
+.add{box-shadow:none;border-style:dashed}.add .ic{background:var(--soft);color:var(--accent)}
 .note{color:var(--muted);font-size:13px;margin:26px 2px 0}
 .hint{display:none;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:0 0 18px;font-size:14px;color:var(--muted)}
 .hint.on{display:block}
@@ -41,17 +49,17 @@ button.danger{color:var(--danger)}
 .empty{color:var(--muted);text-align:center;padding:40px 0}
 footer{margin-top:30px;display:flex;gap:10px;justify-content:center}
 footer button{font-size:13px;color:var(--muted);background:none}
-dialog{background:#15153a;color:var(--text);border:1px solid var(--line);border-radius:20px;padding:20px;width:min(92vw,360px)}
-dialog::backdrop{background:#000a}
+dialog{background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:20px;padding:20px;width:min(92vw,360px)}
+dialog::backdrop{background:#0a102488}
 dialog h2{margin:0 0 6px;font-size:18px}dialog p{margin:0 0 14px;color:var(--muted);font-size:14px}
-input{width:100%;font:inherit;color:var(--text);background:#0003;border:1px solid var(--line);border-radius:12px;padding:12px;margin:0 0 14px}
+input{width:100%;font:inherit;color:var(--text);background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;margin:0 0 14px}
 .btns{display:flex;gap:10px;justify-content:flex-end}
 .adb{display:none;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin:0 0 18px}
 .adb.on{display:block}
 .adb summary{font-weight:600;cursor:pointer}
 .adb ol{margin:12px 0 12px 20px;padding:0;color:var(--muted);font-size:14px}.adb li{margin:0 0 8px}
 .adb li b{color:var(--text)}
-.adb a.btn{display:block;text-align:center;text-decoration:none;color:var(--text);background:var(--accent);border-radius:14px;padding:12px;font-weight:600;margin:12px 0 4px}
+.adb a.btn{display:block;text-align:center;text-decoration:none;color:var(--on);background:var(--accent);border-radius:12px;padding:12px;font-weight:600;margin:12px 0 4px}
 .adb small{display:block;color:var(--muted);font-size:12px;margin-top:8px}
 .toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 24px);transform:translateX(-50%);background:#000d;border:1px solid var(--line);padding:10px 16px;border-radius:14px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s}
 .toast.on{opacity:1}
@@ -74,7 +82,7 @@ input{width:100%;font:inherit;color:var(--text);background:#0003;border:1px soli
 <main id="apps" class="grid"></main>
 <main id="devs" hidden></main>
 <p class="note" id="note">En el iPhone las páginas se abren en Safari, sin bloqueo de anuncios ni puntero. Para la experiencia completa usa la app de Android.</p>
-<footer><button id="own">Entrar como dueño</button><button id="out" hidden>Salir de dueño</button></footer>
+<footer><button id="theme">Tema</button><button id="own">Entrar como dueño</button><button id="out" hidden>Salir de dueño</button></footer>
 
 <dialog id="dlg"><form method="dialog"><h2 id="dt"></h2><p id="dp"></p><input id="di" autocomplete="off" autocapitalize="none" spellcheck="false"><div class="btns"><button value="no" id="dn">Cancelar</button><button value="ok" id="dok" class="primary">Aceptar</button></div></form></dialog>
 <div class="toast" id="toast"></div>
@@ -147,6 +155,12 @@ if(ios&&!navigator.standalone)$("hint").classList.add("on");
 if(ios){$("adb").classList.add("on");$("prof").href=API+"?profile=1"}
 if("serviceWorker"in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
 load();
+</script>
+<script>
+(function(){var order=['light','dark','auto'],names={light:'Tema: claro',dark:'Tema: oscuro',auto:'Tema: del aparato'},b=document.getElementById('theme');
+function show(){var t=document.documentElement.dataset.theme;b.textContent=names[t]||names.light}
+b.addEventListener('click',function(){var t=document.documentElement.dataset.theme,n=order[(order.indexOf(t)+1)%3];document.documentElement.dataset.theme=n;try{localStorage.setItem('portal-theme',n)}catch(e){};show();
+var m=document.querySelector('meta[name=theme-color]');m.content=n==='dark'?'#0a1024':'#edf3fc'});show()})();
 </script>
 </body>
 </html>
